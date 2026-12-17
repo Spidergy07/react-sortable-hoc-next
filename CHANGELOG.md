@@ -1,6 +1,32 @@
 # Change Log
 
-All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+Versions 2.1.0 and later are published as [react-sortable-hoc-next](https://github.com/Spidergy07/react-sortable-hoc-next), a maintained fork. Entries for 2.0.0 and earlier come from [react-sortable-hoc](https://github.com/clauderic/react-sortable-hoc).
+
+## 2.1.0 (unreleased)
+
+### React 19 support
+
+- Removed every `findDOMNode` call (`SortableContainer`, `SortableElement`, `SortableHandle`). The HOCs now attach a callback ref to the wrapped component. Fixes [clauderic/react-sortable-hoc#886](https://github.com/clauderic/react-sortable-hoc/issues/886) and [#883](https://github.com/clauderic/react-sortable-hoc/issues/883).
+- Wrapped components must put that ref on their root DOM element (`ref` prop on React 19, `forwardRef` on 16.8 to 18). A development error explains the fix when they don't. On React 16.8 to 18 the HOCs no longer pass a ref to plain function components, which avoids React's "Function components cannot be given refs" warning.
+- The library no longer imports `react-dom`.
+
+### Bug fixes
+
+- `onSortStart`, `updateBeforeSortStart` and `getHelperDimensions` received `collection: undefined`; they now get the element's collection.
+- `isKeySorting` is always a boolean (it was `undefined` before the first keyboard sort).
+- Unmounting during a drag now removes the window listeners and pending press/cancel timers, not only the helper.
+- Container setup that resolves after the component unmounted (async `getContainer`, StrictMode) is skipped.
+- Transforms were written to a vendor-prefixed property derived from the engine's computed style list, which produced an invalid `Transform` property in engines that list none (jsdom, happy-dom). They now use the unprefixed `transform` and `transitionDuration`.
+- `Manager.remove` no longer throws for an unknown collection.
+- Display names unwrap `memo` and `forwardRef` (`sortableElement(Item)` instead of `sortableElement`).
+
+### Other changes
+
+- `arrayMove` warns once per page load instead of on every call.
+- Types: replaced `React.SFC` and the global `JSX` namespace (removed from `@types/react` 19), accept `forwardRef`/`memo` components and host element names, made `withRef` optional, and declared the lowercase `sortableContainer`/`sortableElement`/`sortableHandle` exports.
+- Peer dependencies are `react` and `react-dom` `>=16.8 <20`. `prop-types` is a regular dependency only. `@babel/runtime` is no longer a dependency.
+- Added `exports` (with the old `dist/` paths kept), `sideEffects: false` and `engines`.
+- Added unit tests (Vitest + Testing Library, React 18.3 and 19.3) and browser tests (Playwright, headless Chromium, React 16.14, 17, 18.3 and 19.3). Upstream had no test suite beyond ESLint.
 
 <a name="2.0.0"></a>
 
