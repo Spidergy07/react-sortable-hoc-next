@@ -73,9 +73,8 @@ export default function sortableContainer(
     componentDidMount() {
       const {useWindowAsScrollContainer} = this.props;
       const container = this.getContainer();
-      // getContainer may return a promise. Under StrictMode the component can
-      // unmount and mount again before it settles, so only the latest mount
-      // is allowed to attach listeners.
+      // getContainer may return a promise. If the component unmounts (or
+      // StrictMode remounts it) before it settles, skip this setup.
       const mountToken = {};
 
       this.mountToken = mountToken;
