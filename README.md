@@ -209,25 +209,25 @@ Examples: `10` (which is the same as `"10px"`), `"50%"`
 
 ## Notes
 
-#### Accessibility
+### Accessibility
 
 The library supports keyboard sorting out of the box. To enable it, make sure your `SortableElement` or `SortableHandle` is focusable. This can be done by setting `tabIndex={0}` on the outermost HTML node rendered by the component you're enhancing with `SortableElement` or `SortableHandle`.
 
 Once an item is focused/tabbed to, pressing `SPACE` picks it up, `ArrowUp` or `ArrowLeft` moves it one place backward in the list, `ArrowDown` or `ArrowRight` moves items one place forward in the list, pressing `SPACE` again drops the item in its new position. Pressing `ESC` before the item is dropped will cancel the sort operations.
 
-#### Grid support
+### Grid support
 
 Set the `axis` prop to `xy`. Grid support is currently limited to a setup where all the cells in the grid have the same width and height, (an upstream limitation that this fork keeps).
 
-#### Item disappearing when sorting / CSS issues
+### Item disappearing when sorting / CSS issues
 
 Upon sorting, the library creates a clone of the element you are sorting (the _sortable-helper_) and appends it to the end of the `<body>` tag. The original element will still be in-place to preserve its position in the DOM until the end of the drag (with inline-styling to make it invisible). If the _sortable-helper_ gets messed up from a CSS standpoint, consider that maybe your selectors to the draggable item are dependent on a parent element which isn't present anymore (again, since the _sortable-helper_ is at the end of the `<body>`). This can also be a `z-index` issue, for example, when using it inside a Bootstrap modal, you'll need to increase the `z-index` of the SortableHelper so it is displayed on top of the modal (see [#87](https://github.com/clauderic/react-sortable-hoc/issues/87) for more details).
 
-#### Click events being swallowed
+### Click events being swallowed
 
 By default, sorting starts immediately on `mousedown`. If you'd like to prevent this behaviour, there are a number of strategies readily available. You can use the `distance` prop to set a minimum distance (in pixels) to be dragged before sorting is enabled. You can also use the `pressDelay` prop to add a delay before sorting is enabled. Alternatively, you can also use the `SortableHandle` HOC.
 
-#### Wrapper props not passed down to wrapped Component
+### Wrapper props not passed down to wrapped Component
 
 All props for `SortableContainer` and `SortableElement` listed above are intentionally consumed by the wrapper component and are **not** passed down to the wrapped component. To make them available pass down the desired prop again with a different name. E.g.:
 
