@@ -1,9 +1,10 @@
+/* global process */
 import * as React from 'react';
-import {findDOMNode} from 'react-dom';
 import invariant from 'invariant';
 
 import Manager from '../Manager';
 import {isSortableHandle} from '../SortableHandle';
+import {canReceiveRef, isDOMElement, reportMissingNode} from '../refs';
 
 import {
   cloneNode,
@@ -44,6 +45,8 @@ export default function sortableContainer(
   WrappedComponent,
   config = {withRef: false},
 ) {
+  const passRef = canReceiveRef(WrappedComponent);
+
   return class WithSortableContainer extends React.Component {
     constructor(props) {
       super(props);
@@ -70,8 +73,37 @@ export default function sortableContainer(
     componentDidMount() {
       const {useWindowAsScrollContainer} = this.props;
       const container = this.getContainer();
+      // getContainer may return a promise. Under StrictMode the component can
+      // unmount and mount again before it settles, so only the latest mount
+      // is allowed to attach listeners.
+      const mountToken = {};
+
+      this.mountToken = mountToken;
 
       Promise.resolve(container).then((containerNode) => {
+        if (this.mountToken !== mountToken) {
+          return;
+        }
+
+        if (!isDOMElement(containerNode)) {
+          if (typeof this.props.getContainer === 'function') {
+            if (process.env.NODE_ENV !== 'production') {
+              // eslint-disable-next-line no-console
+              console.error(
+                `react-sortable-hoc: the getContainer prop of ${WithSortableContainer.displayName} must return a DOM element (or a promise resolving to one).`,
+              );
+            }
+          } else {
+            reportMissingNode(
+              'sortableContainer',
+              WrappedComponent,
+              this.wrappedInstance.current,
+            );
+          }
+
+          return;
+        }
+
         this.container = containerNode;
         this.document = this.container.ownerDocument || document;
 
@@ -106,9 +138,21 @@ export default function sortableContainer(
     }
 
     componentWillUnmount() {
+      this.mountToken = null;
+
+      clearTimeout(this.pressTimer);
+      clearTimeout(this.cancelTimer);
+
+      if (this.autoScroller) {
+        this.autoScroller.clear();
+      }
+
+      this.removeSortListeners();
+
       if (this.helper && this.helper.parentNode) {
         this.helper.parentNode.removeChild(this.helper);
       }
+
       if (!this.container) {
         return;
       }
@@ -119,7 +163,33 @@ export default function sortableContainer(
         ),
       );
       this.container.removeEventListener('keydown', this.handleKeyDown);
+      this.container = null;
     }
+
+    removeSortListeners() {
+      const {listenerNode} = this;
+
+      if (!listenerNode) {
+        return;
+      }
+
+      listenerNode.removeEventListener('wheel', this.handleKeyEnd, true);
+      listenerNode.removeEventListener('mousedown', this.handleKeyEnd, true);
+      listenerNode.removeEventListener('keydown', this.handleKeyDown);
+      events.move.forEach((eventName) =>
+        listenerNode.removeEventListener(eventName, this.handleSortMove),
+      );
+      events.end.forEach((eventName) =>
+        listenerNode.removeEventListener(eventName, this.handleSortEnd),
+      );
+      this.listenerNode = null;
+    }
+
+    // Callback ref attached to the wrapped component (replaces findDOMNode).
+    setRef = (value) => {
+      this.wrappedInstance.current = value;
+      this.containerNode = isDOMElement(value) ? value : null;
+    };
 
     handleStart = (event) => {
       const {distance, shouldCancelStart} = this.props;
@@ -238,8 +308,12 @@ export default function sortableContainer(
           onSortStart,
           useWindowAsScrollContainer,
         } = this.props;
-        const {node, collection} = active;
-        const {isKeySorting} = this.manager;
+        const {node} = active;
+        // Upstream read `collection` from the ref object, which never has one,
+        // so onSortStart/updateBeforeSortStart/getHelperDimensions received
+        // `undefined`. The active descriptor holds the real value.
+        const {collection} = this.manager.active;
+        const isKeySorting = Boolean(this.manager.isKeySorting);
 
         if (typeof updateBeforeSortStart === 'function') {
           this._awaitingUpdateBeforeSortStart = true;
@@ -464,44 +538,17 @@ export default function sortableContainer(
 
     handleSortEnd = (event) => {
       const {hideSortableGhost, onSortEnd} = this.props;
-      const {
-        active: {collection},
-        isKeySorting,
-      } = this.manager;
+      const {collection} = this.manager.active;
+      const isKeySorting = Boolean(this.manager.isKeySorting);
       const nodes = this.manager.getOrderedRefs();
 
       // Remove the event listeners if the node is still in the DOM
-      if (this.listenerNode) {
-        if (isKeySorting) {
-          this.listenerNode.removeEventListener(
-            'wheel',
-            this.handleKeyEnd,
-            true,
-          );
-          this.listenerNode.removeEventListener(
-            'mousedown',
-            this.handleKeyEnd,
-            true,
-          );
-          this.listenerNode.removeEventListener('keydown', this.handleKeyDown);
-        } else {
-          events.move.forEach((eventName) =>
-            this.listenerNode.removeEventListener(
-              eventName,
-              this.handleSortMove,
-            ),
-          );
-          events.end.forEach((eventName) =>
-            this.listenerNode.removeEventListener(
-              eventName,
-              this.handleSortEnd,
-            ),
-          );
-        }
-      }
+      this.removeSortListeners();
 
       // Remove the helper from the DOM
-      this.helper.parentNode.removeChild(this.helper);
+      if (this.helper && this.helper.parentNode) {
+        this.helper.parentNode.removeChild(this.helper);
+      }
 
       if (hideSortableGhost && this.sortableGhost) {
         setInlineStyles(this.sortableGhost, {
@@ -628,7 +675,7 @@ export default function sortableContainer(
           this.offsetEdge.left + this.translate.x + containerScrollDelta.left,
         top: this.offsetEdge.top + this.translate.y + containerScrollDelta.top,
       };
-      const {isKeySorting} = this.manager;
+      const isKeySorting = Boolean(this.manager.isKeySorting);
 
       const prevIndex = this.newIndex;
       this.newIndex = null;
@@ -902,7 +949,7 @@ export default function sortableContainer(
       const {getContainer} = this.props;
 
       if (typeof getContainer !== 'function') {
-        return findDOMNode(this);
+        return this.containerNode;
       }
 
       return getContainer(
@@ -1044,11 +1091,12 @@ export default function sortableContainer(
     };
 
     render() {
-      const ref = config.withRef ? this.wrappedInstance : null;
-
       return (
         <SortableContext.Provider value={this.sortableContextValue}>
-          <WrappedComponent ref={ref} {...omit(this.props, omittedProps)} />
+          <WrappedComponent
+            ref={passRef ? this.setRef : undefined}
+            {...omit(this.props, omittedProps)}
+          />
         </SortableContext.Provider>
       );
     }

@@ -10,6 +10,10 @@ export default class Manager {
   }
 
   remove(collection, ref) {
+    if (!this.refs[collection]) {
+      return;
+    }
+
     const index = this.getIndex(collection, ref);
 
     if (index !== -1) {
@@ -23,7 +27,6 @@ export default class Manager {
 
   getActive() {
     return this.refs[this.active.collection].find(
-      // eslint-disable-next-line eqeqeq
       ({node}) => node.sortableInfo.index == this.active.index,
     );
   }

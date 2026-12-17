@@ -1,15 +1,18 @@
 /* global process */
 import invariant from 'invariant';
 
-export function arrayMove(array, from, to) {
-  // Will be deprecated soon. Consumers should install 'array-move' instead
-  // https://www.npmjs.com/package/array-move
+let warnedArrayMove = false;
 
-  if (process.env.NODE_ENV !== 'production') {
+export function arrayMove(array, from, to) {
+  // Kept for backwards compatibility. New code should use the `array-move`
+  // package (https://www.npmjs.com/package/array-move) or Array#toSpliced.
+  if (process.env.NODE_ENV !== 'production' && !warnedArrayMove) {
+    warnedArrayMove = true;
+
     if (typeof console !== 'undefined') {
       // eslint-disable-next-line no-console
       console.warn(
-        "Deprecation warning: arrayMove will no longer be exported by 'react-sortable-hoc' in the next major release. Please install the `array-move` package locally instead. https://www.npmjs.com/package/array-move",
+        'Deprecation warning: arrayMove from react-sortable-hoc is deprecated and kept only for backwards compatibility. Install the `array-move` package instead: https://www.npmjs.com/package/array-move',
       );
     }
   }
@@ -36,46 +39,23 @@ export const events = {
   start: ['touchstart', 'mousedown'],
 };
 
-export const vendorPrefix = (function() {
-  if (typeof window === 'undefined' || typeof document === 'undefined') {
-    // Server environment
-    return '';
-  }
-
-  // fix for: https://bugzilla.mozilla.org/show_bug.cgi?id=548397
-  // window.getComputedStyle() returns null inside an iframe with display: none
-  // in this case return an array with a fake mozilla style in it.
-  const styles = window.getComputedStyle(document.documentElement, '') || [
-    '-moz-hidden-iframe',
-  ];
-  const pre = (Array.prototype.slice
-    .call(styles)
-    .join('')
-    .match(/-(moz|webkit|ms)-/) ||
-    (styles.OLink === '' && ['', 'o']))[1];
-
-  switch (pre) {
-    case 'ms':
-      return 'ms';
-    default:
-      return pre && pre.length ? pre[0].toUpperCase() + pre.substr(1) : '';
-  }
-})();
-
 export function setInlineStyles(node, styles) {
   Object.keys(styles).forEach((key) => {
     node.style[key] = styles[key];
   });
 }
 
+// Upstream wrote vendor-prefixed properties (e.g. WebkitTransform) based on
+// the engine's computed style list. Every supported browser handles the
+// unprefixed properties, and engines that list no prefixed properties (jsdom,
+// happy-dom) got an invalid "Transform" property, so the prefix is gone.
 export function setTranslate3d(node, translate) {
-  node.style[`${vendorPrefix}Transform`] =
+  node.style.transform =
     translate == null ? '' : `translate3d(${translate.x}px,${translate.y}px,0)`;
 }
 
 export function setTransitionDuration(node, duration) {
-  node.style[`${vendorPrefix}TransitionDuration`] =
-    duration == null ? '' : `${duration}ms`;
+  node.style.transitionDuration = duration == null ? '' : `${duration}ms`;
 }
 
 export function closest(el, fn) {
@@ -113,8 +93,33 @@ export function getElementMargin(element) {
   };
 }
 
+export function getComponentName(Component) {
+  if (typeof Component === 'string') {
+    return Component;
+  }
+
+  if (!Component) {
+    return undefined;
+  }
+
+  if (Component.displayName) {
+    return Component.displayName;
+  }
+
+  // memo() and forwardRef() wrappers: use the inner component's name.
+  if (Component.type) {
+    return getComponentName(Component.type);
+  }
+
+  if (Component.render) {
+    return getComponentName(Component.render);
+  }
+
+  return Component.name || undefined;
+}
+
 export function provideDisplayName(prefix, Component) {
-  const componentName = Component.displayName || Component.name;
+  const componentName = getComponentName(Component);
 
   return componentName ? `${prefix}(${componentName})` : prefix;
 }

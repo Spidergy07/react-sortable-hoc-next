@@ -47,8 +47,12 @@ export type SortEndHandler = (sort: SortEnd, event: SortEvent) => void;
 
 export type SortOverHandler = (sort: SortOver, event: SortEvent) => void;
 
+/**
+ * Receives the wrapped component instance when the HOC was created with
+ * `{withRef: true}`, otherwise `undefined`.
+ */
 export type ContainerGetter = (
-  element: React.ReactElement<any>,
+  wrappedInstance?: any,
 ) => HTMLElement | Promise<HTMLElement>;
 
 export type HelperContainerGetter = () => HTMLElement;
@@ -98,33 +102,68 @@ export interface SortableElementProps {
 }
 
 export interface Config {
-  withRef: boolean;
+  withRef?: boolean;
 }
 
-export type WrappedComponentFactory<P> = (props: P) => JSX.Element;
+export type WrappedComponentFactory<P> = (
+  props: P,
+) => React.ReactElement | null;
 
+/**
+ * The component you wrap must attach the ref it receives to its root DOM
+ * element (findDOMNode no longer exists in React 19):
+ * - React 19: read `ref` from props, or spread props onto the element.
+ * - React 16.8 to 18: use React.forwardRef.
+ * Host elements ('li', 'ul', ...) work as is.
+ */
 export type WrappedComponent<P> =
   | React.ComponentClass<P>
-  | React.SFC<P>
+  | React.FunctionComponent<P>
+  | React.ExoticComponent<P>
   | WrappedComponentFactory<P>;
 
+/** Props of a host element ('ul', 'li', ...) passed directly to a HOC. */
+export type HostElementProps = React.HTMLAttributes<HTMLElement> & {
+  children?: React.ReactNode;
+};
+
+export function SortableContainer(
+  wrappedComponent: string,
+  config?: Config,
+): React.ComponentClass<HostElementProps & SortableContainerProps>;
 export function SortableContainer<P>(
   wrappedComponent: WrappedComponent<P>,
   config?: Config,
 ): React.ComponentClass<P & SortableContainerProps>;
 
+export function SortableElement(
+  wrappedComponent: string,
+  config?: Config,
+): React.ComponentClass<HostElementProps & SortableElementProps>;
 export function SortableElement<P>(
   wrappedComponent: WrappedComponent<P>,
   config?: Config,
 ): React.ComponentClass<P & SortableElementProps>;
 
+export function SortableHandle(
+  wrappedComponent: string,
+  config?: Config,
+): React.ComponentClass<HostElementProps>;
 export function SortableHandle<P>(
   wrappedComponent: WrappedComponent<P>,
   config?: Config,
 ): React.ComponentClass<P>;
 
+/**
+ * @deprecated Kept for backwards compatibility with react-sortable-hoc.
+ * Use the `array-move` package instead.
+ */
 export function arrayMove<T>(
   collection: T[],
   previousIndex: number,
   newIndex: number,
 ): T[];
+
+export const sortableContainer: typeof SortableContainer;
+export const sortableElement: typeof SortableElement;
+export const sortableHandle: typeof SortableHandle;
