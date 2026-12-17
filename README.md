@@ -39,7 +39,7 @@ Your `package.json` then contains:
 
 ```json
 "dependencies": {
-  "react-sortable-hoc": "npm:react-sortable-hoc-next@^2.1.0"
+  "react-sortable-hoc": "npm:react-sortable-hoc-next@^3.0.0"
 }
 ```
 
@@ -50,18 +50,18 @@ If react-sortable-hoc comes in through a dependency you don't control, force the
 ```json
 // npm
 "overrides": {
-  "react-sortable-hoc": "npm:react-sortable-hoc-next@^2.1.0"
+  "react-sortable-hoc": "npm:react-sortable-hoc-next@^3.0.0"
 }
 
 // yarn
 "resolutions": {
-  "react-sortable-hoc": "npm:react-sortable-hoc-next@^2.1.0"
+  "react-sortable-hoc": "npm:react-sortable-hoc-next@^3.0.0"
 }
 
 // pnpm
 "pnpm": {
   "overrides": {
-    "react-sortable-hoc": "npm:react-sortable-hoc-next@^2.1.0"
+    "react-sortable-hoc": "npm:react-sortable-hoc-next@^3.0.0"
   }
 }
 ```

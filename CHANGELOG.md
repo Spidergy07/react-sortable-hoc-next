@@ -1,8 +1,10 @@
 # Change Log
 
-Versions 2.1.0 and later are published as [react-sortable-hoc-next](https://github.com/Spidergy07/react-sortable-hoc-next), a maintained fork. Entries for 2.0.0 and earlier come from [react-sortable-hoc](https://github.com/clauderic/react-sortable-hoc).
+Versions 3.0.0 and later are published as [react-sortable-hoc-next](https://github.com/Spidergy07/react-sortable-hoc-next), a maintained fork. Entries for 2.0.0 and earlier come from [react-sortable-hoc](https://github.com/clauderic/react-sortable-hoc).
 
-## 2.1.0 (unreleased)
+## 3.0.0 (unreleased)
+
+Major version because wrapped components must now pass a ref to their root DOM element (see "React 19 support" below). Components that relied on `findDOMNode` need `forwardRef` (React 16.8 to 18) or the `ref` prop (React 19).
 
 ### React 19 support
 

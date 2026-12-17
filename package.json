@@ -1,6 +1,6 @@
 {
   "name": "react-sortable-hoc-next",
-  "version": "2.1.0",
+  "version": "3.0.0",
   "description": "Maintained React 19 fork of react-sortable-hoc: same SortableContainer/SortableElement/SortableHandle API, refs instead of findDOMNode.",
   "author": "Spidergy07",
   "contributors": [
