@@ -1,0 +1,104 @@
+{
+  "name": "react-sortable-hoc-next",
+  "version": "2.1.0",
+  "description": "Maintained React 19 fork of react-sortable-hoc: same SortableContainer/SortableElement/SortableHandle API, refs instead of findDOMNode.",
+  "author": "Spidergy07",
+  "contributors": [
+    "Claudéric Demers <me@ced.io> (original author)"
+  ],
+  "license": "MIT",
+  "homepage": "https://github.com/Spidergy07/react-sortable-hoc-next#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Spidergy07/react-sortable-hoc-next.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Spidergy07/react-sortable-hoc-next/issues"
+  },
+  "keywords": [
+    "react",
+    "react-19",
+    "sortable",
+    "sortable-list",
+    "drag-and-drop",
+    "react-sortable-hoc",
+    "hoc",
+    "higher-order-component",
+    "touch",
+    "keyboard"
+  ],
+  "source": "src/index.js",
+  "main": "dist/react-sortable-hoc.js",
+  "module": "dist/react-sortable-hoc.esm.js",
+  "umd:main": "dist/react-sortable-hoc.umd.js",
+  "unpkg": "dist/react-sortable-hoc.umd.min.js",
+  "types": "types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types/index.d.ts",
+      "module": "./dist/react-sortable-hoc.esm.js",
+      "default": "./dist/react-sortable-hoc.js"
+    },
+    "./dist/react-sortable-hoc.js": "./dist/react-sortable-hoc.js",
+    "./dist/react-sortable-hoc.esm.js": "./dist/react-sortable-hoc.esm.js",
+    "./dist/react-sortable-hoc.umd.js": "./dist/react-sortable-hoc.umd.js",
+    "./dist/react-sortable-hoc.umd.min.js": "./dist/react-sortable-hoc.umd.min.js",
+    "./package.json": "./package.json"
+  },
+  "sideEffects": false,
+  "files": [
+    "dist",
+    "types/index.d.ts",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "node -e \"require('fs').rmSync('dist',{recursive:true,force:true})\" && rollup -c rollup.config.mjs",
+    "lint": "eslint . --max-warnings 0",
+    "typecheck": "tsc -p test/types/tsconfig.json && tsc -p test/types/tsconfig.react18.json",
+    "test": "vitest run",
+    "test:react19": "vitest run --project react19",
+    "test:react18": "vitest run --project react18",
+    "test:e2e": "playwright test --project react19 --project react18",
+    "deps:react18": "npm ci --prefix test/react18 --no-audit --no-fund",
+    "check": "npm run lint && npm run typecheck && npm run build && npm test && npm run test:e2e && npm pack --dry-run",
+    "prepack": "npm run build",
+    "deps:legacy": "npm ci --prefix test/react17 --no-audit --no-fund && npm ci --prefix test/react16 --no-audit --no-fund",
+    "test:e2e:legacy": "playwright test --project react17 --project react16"
+  },
+  "dependencies": {
+    "invariant": "^2.2.4",
+    "prop-types": "^15.8.1"
+  },
+  "peerDependencies": {
+    "react": ">=16.8 <20",
+    "react-dom": ">=16.8 <20"
+  },
+  "devDependencies": {
+    "@babel/core": "^7.29.20",
+    "@babel/preset-env": "^7.29.20",
+    "@babel/preset-react": "^7.29.17",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.0",
+    "@rollup/plugin-babel": "^7.2.1",
+    "@rollup/plugin-commonjs": "^29.1.2",
+    "@rollup/plugin-node-resolve": "^16.1.0",
+    "@rollup/plugin-replace": "^6.1.0",
+    "@rollup/plugin-terser": "^1.1.0",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "jsdom": "^29.1.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rollup": "^4.71.1",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.4",
+    "vitest": "^4.1.12"
+  }
+}

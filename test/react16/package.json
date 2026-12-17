@@ -1,0 +1,9 @@
+{
+  "name": "react-sortable-hoc-next-react16-deps",
+  "private": true,
+  "description": "React 16.14.0 copies used by the react16 e2e project (see e2e/serve.mjs).",
+  "devDependencies": {
+    "react": "16.14.0",
+    "react-dom": "16.14.0"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "react-sortable-hoc-next-react18-deps",
+  "private": true,
+  "description": "React 18.3 copies used by the react18 test project (see vitest.config.mjs).",
+  "devDependencies": {
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@types/react": "18.3.33",
+    "@types/react-dom": "18.3.7",
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

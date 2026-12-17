@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "paths": {
+      "react-sortable-hoc-next": ["../../types/index.d.ts"],
+      "react": ["../react18/node_modules/@types/react/index.d.ts"],
+      "react/jsx-runtime": ["../react18/node_modules/@types/react/jsx-runtime.d.ts"]
+    }
+  }
+}
